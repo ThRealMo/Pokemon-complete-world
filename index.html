@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Pokémon: The Complete World — Prototype 0.3</title>
+<style>
+:root{--ink:#182333;--paper:#f5f2e9;--blue:#326a9a;--line:#d8d4c8}
+*{box-sizing:border-box}body{margin:0;background:#172331;color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+#app{max-width:1000px;margin:auto;min-height:100vh;background:var(--paper);display:flex;flex-direction:column}
+header{padding:12px 16px;background:#263b50;color:white;display:flex;justify-content:space-between;align-items:center;gap:10px}
+header h1{font-size:18px;margin:0}header small{opacity:.8}
+main{padding:14px;display:grid;gap:12px}.panel{background:white;border:2px solid var(--line);border-radius:14px;padding:12px;box-shadow:0 2px 0 var(--line)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button,select{font:inherit;border:2px solid #b9c4cc;border-radius:10px;padding:9px 12px;background:#fff;color:var(--ink)}
+button{font-weight:650;cursor:pointer}button.primary{background:var(--blue);color:white;border-color:var(--blue)}button:disabled{opacity:.45}
+#world{width:100%;height:auto;display:block;background:#8ecb78;border:3px solid #304b3a;border-radius:10px;image-rendering:pixelated;touch-action:none}
+#gameLayout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(220px,1fr);gap:12px}
+#log{height:112px;overflow:auto;font-size:14px;line-height:1.4;background:#f8f8f4;border-radius:8px;padding:8px}
+#battle,#professorPanel,#travelPanel{display:none}
+.hp{height:10px;background:#ddd;border-radius:8px;overflow:hidden;margin:5px 0}.hp span{display:block;height:100%;background:#54a96a}
+#controls{display:grid;grid-template-columns:repeat(3,52px);gap:5px;justify-content:center;margin-top:10px}
+#controls button{height:46px;padding:0;font-size:20px;background:#e9f0f5}
+.note{font-size:12px;color:#596574;line-height:1.4}
+#dexList{font-size:13px;max-height:145px;overflow:auto}
+.choice{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0;padding:8px;border:1px solid #ddd;border-radius:9px}
+.choice button{margin-left:auto}
+@media(max-width:680px){#gameLayout{grid-template-columns:1fr}header{align-items:flex-start;flex-direction:column}#controls{grid-template-columns:repeat(3,58px)}}
+</style></head><body><div id="app">
+<header><div><h1>Pokémon: The Complete World</h1><small>Playable prototype 0.3 · single-player · top-down RPG</small></div><div id="status">Choose your starting region</div></header>
+<main>
+<section class="panel">
+ <div class="row"><label for="region"><b>New game — starting region</b></label><select id="region">
+<option value="Kanto">Kanto</option>
+<option value="Johto">Johto</option>
+<option value="Hoenn">Hoenn</option>
+<option value="Sinnoh">Sinnoh</option>
+<option value="Unova">Unova</option>
+<option value="Kalos">Kalos</option>
+<option value="Alola">Alola</option>
+<option value="Galar">Galar</option>
+<option value="Paldea">Paldea</option>
+</select><button class="primary" id="start">Start adventure</button><button id="save">Save anywhere</button><button id="load">Load save</button></div>
+ <div class="note" style="margin-top:7px">All nine regions are available from the beginning, but travel between them requires reaching a public transportation terminal. New arrivals appear in that region's starting town.</div>
+</section>
+<div id="gameLayout">
+ <section class="panel">
+  <canvas id="world" width="640" height="448" aria-label="Top-down game world"></canvas>
+  <div id="controls"><span></span><button data-dir="up">▲</button><span></span><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div>
+  <div class="row" style="margin-top:10px"><button id="professorBtn" disabled>Talk to Professor</button><button id="stationBtn" disabled>Use Transport Terminal</button></div>
+  <div class="note" style="margin-top:7px">Move with WASD / arrow keys or the directional buttons. Stand beside the professor's lab or transit terminal to interact. Tall grass has region-specific encounters.</div>
+ </section>
+ <aside class="panel"><h3 style="margin:0 0 8px">Trainer status</h3><div id="trainer">No active adventure yet.</div><hr style="border:0;border-top:1px solid #ddd;margin:12px 0"><h3 style="margin:0 0 8px">Pokédex</h3><div id="dexList">No creatures registered yet.</div><hr style="border:0;border-top:1px solid #ddd;margin:12px 0"><h3 style="margin:0 0 8px">Party</h3><div id="partyList">Your party is empty.</div><hr style="border:0;border-top:1px solid #ddd;margin:12px 0"><h3 style="margin:0 0 8px">Adventure log</h3><div id="log" aria-live="polite">Choose a starting region to begin.</div></aside>
+</div>
+<section class="panel" id="professorPanel"><h3 id="profTitle" style="margin:0 0 6px">Regional Professor</h3><p id="profText"></p><div id="starterChoices"></div><div class="note">You may claim one starter from each region, once only. Your first starter is level 5; later starters match your party's average level, rounded to the nearest whole number.</div></section>
+<section class="panel" id="travelPanel"><h3 style="margin:0 0 6px">Public transportation</h3><p id="travelText"></p><div class="row"><label for="destination">Destination region</label><select id="destination">
+<option value="Kanto">Kanto</option>
+<option value="Johto">Johto</option>
+<option value="Hoenn">Hoenn</option>
+<option value="Sinnoh">Sinnoh</option>
+<option value="Unova">Unova</option>
+<option value="Kalos">Kalos</option>
+<option value="Alola">Alola</option>
+<option value="Galar">Galar</option>
+<option value="Paldea">Paldea</option>
+</select><button class="primary" id="travel">Travel</button><button id="cancelTravel">Cancel</button></div><div class="note" style="margin-top:7px">This prototype models the transit journey and arrival town. The final game will use a researched, lore-consistent route network rather than instant region selection.</div></section>
+<section class="panel" id="battle"><h3 style="margin:0 0 8px">Wild encounter</h3><div class="row" style="justify-content:space-between"><div><b id="wildName">Wild Pokémon</b><div id="wildLevel">Lv. 3</div><div class="hp"><span id="wildHp"></span></div></div><div><b id="playerName">Your Pokémon</b><div id="playerLevel">Lv. 5</div><div class="hp"><span id="playerHp"></span></div></div></div><p id="battleText"></p><div class="row"><button class="primary" id="attack">Use Tackle</button><button id="catch">Throw Poké Ball</button><button id="run">Run away</button></div></section>
+</main></div>
+<script>
+const regions=["Kanto","Johto","Hoenn","Sinnoh","Unova","Kalos","Alola","Galar","Paldea"];
+const towns={Kanto:"Pallet Town",Johto:"New Bark Town",Hoenn:"Littleroot Town",Sinnoh:"Twinleaf Town",Unova:"Nuvema Town",Kalos:"Vaniville Town",Alola:"Iki Town",Galar:"Postwick",Paldea:"Cabo Poco"};
+const professors={Kanto:"Professor Oak",Johto:"Professor Elm",Hoenn:"Professor Birch",Sinnoh:"Professor Rowan",Unova:"Professor Juniper",Kalos:"Professor Sycamore",Alola:"Professor Kukui",Galar:"Professor Magnolia",Paldea:"Professor Sada / Professor Turo"};
+const starters={
+Kanto:[["Bulbasaur","Grass"],["Charmander","Fire"],["Squirtle","Water"]],
+Johto:[["Chikorita","Grass"],["Cyndaquil","Fire"],["Totodile","Water"]],
+Hoenn:[["Treecko","Grass"],["Torchic","Fire"],["Mudkip","Water"]],
+Sinnoh:[["Turtwig","Grass"],["Chimchar","Fire"],["Piplup","Water"]],
+Unova:[["Snivy","Grass"],["Tepig","Fire"],["Oshawott","Water"]],
+Kalos:[["Chespin","Grass"],["Fennekin","Fire"],["Froakie","Water"]],
+Alola:[["Rowlet","Grass"],["Litten","Fire"],["Popplio","Water"]],
+Galar:[["Grookey","Grass"],["Scorbunny","Fire"],["Sobble","Water"]],
+Paldea:[["Sprigatito","Grass"],["Fuecoco","Fire"],["Quaxly","Water"]]
+};
+// Sample encounter lists are placeholders, not a complete or verified regional habitat database.
+const localCreatures={
+Kanto:[["Caterpie","Bug"],["Pidgey","Normal"],["Rattata","Normal"]],
+Johto:[["Sentret","Normal"],["Hoothoot","Flying"],["Ledyba","Bug"]],
+Hoenn:[["Zigzagoon","Normal"],["Wurmple","Bug"],["Lotad","Water"]],
+Sinnoh:[["Starly","Normal"],["Bidoof","Normal"],["Shinx","Electric"]],
+Unova:[["Patrat","Normal"],["Lillipup","Normal"],["Pidove","Flying"]],
+Kalos:[["Bunnelby","Normal"],["Fletchling","Flying"],["Scatterbug","Bug"]],
+Alola:[["Pikipek","Flying"],["Yungoos","Normal"],["Grubbin","Bug"]],
+Galar:[["Skwovet","Normal"],["Rookidee","Flying"],["Blipbug","Bug"]],
+Paldea:[["Lechonk","Normal"],["Tarountula","Bug"],["Nymble","Bug"]]
+};
+const $=id=>document.getElementById(id),canvas=$("world"),ctx=canvas.getContext("2d");
+let state={region:null,town:null,x:5,y:5,party:[],caught:[],seen:[],claimed:{},steps:0,active:false};
+let wild=null,battle=false,grass=[];
+// Options are also present directly in the HTML so the menus remain populated
+// even in mobile file previews that do not reliably run initialization scripts.
+if (!$("region").options.length) {
+  $("region").innerHTML=regions.map(r=>`<option value="${r}">${r}</option>`).join("");
+}
+if (!$("destination").options.length) {
+  $("destination").innerHTML=regions.map(r=>`<option value="${r}">${r}</option>`).join("");
+}
+function log(s){$("log").innerHTML=s+"<br>"+$("log").innerHTML}
+function averageLevel(){return state.party.length?Math.round(state.party.reduce((a,p)=>a+p.level,0)/state.party.length):5}
+function update(){
+$("status").textContent=state.active?`${state.region} · ${state.town} · ${state.steps} steps`:"Choose your starting region";
+$("trainer").innerHTML=state.active?`<b>Region:</b> ${state.region}<br><b>Arrival town:</b> ${state.town}<br><b>Party:</b> ${state.party.length}/6<br><b>Party average:</b> ${state.party.length?averageLevel():"—"}<br><b>Pokémon caught:</b> ${state.caught.length}<br><b>Starters claimed:</b> ${Object.keys(state.claimed).length}/9<br><b>Steps:</b> ${state.steps}`:"No active adventure yet.";
+$("dexList").innerHTML=state.seen.length?state.seen.map(n=>`• ${n}${state.caught.includes(n)?" ✓":""}`).join("<br>"):"No creatures registered yet.";
+$("partyList").innerHTML=state.party.length?state.party.map(p=>`${p.name} · Lv. ${p.level} · ${p.type} · HP ${p.hp}/${p.maxHp}`).join("<br>"):"Your party is empty. Visit the regional professor for your first starter.";
+const near=(x,y)=>Math.abs(state.x-x)<=1&&Math.abs(state.y-y)<=1;
+$("professorBtn").disabled=!state.active||battle||!near(3,3)||!!state.claimed[state.region];
+$("professorBtn").textContent=state.claimed[state.region]?"Starter already claimed":"Talk to Professor";
+$("stationBtn").disabled=!state.active||battle||!near(17,10);
+}
+function makeMap(){grass=[];for(let y=0;y<14;y++)for(let x=0;x<20;x++){if(x>5&&x<15&&y>3&&y<11&&Math.random()<.34)grass.push([x,y]);}draw()}
+function draw(){
+ctx.clearRect(0,0,640,448);ctx.fillStyle="#8ecb78";ctx.fillRect(0,0,640,448);
+ctx.fillStyle="#d9c38b";ctx.fillRect(0,190,640,66);ctx.fillRect(270,0,70,448);
+ctx.fillStyle="#65b8d0";ctx.fillRect(450,35,145,95);
+ctx.fillStyle="#c76e58";ctx.fillRect(35,35,112,76);ctx.fillStyle="#f2d9aa";ctx.fillRect(43,54,96,57);ctx.fillStyle="#55463e";ctx.fillRect(80,77,24,34);
+ctx.fillStyle="#c76e58";ctx.fillRect(510,290,100,90);ctx.fillStyle="#f2d9aa";ctx.fillRect(518,309,84,71);
+ctx.fillStyle="#3f9856";for(const [x,y] of grass){ctx.fillRect(x*32+3,y*32+3,26,26);ctx.fillStyle="#76bd68";ctx.fillRect(x*32+8,y*32+8,4,4);ctx.fillStyle="#3f9856";}
+for(let i=0;i<24;i++){let x=(i*83+21)%620,y=(i*47+15)%430;if(!(x<155&&y<120)&&!(x>500&&y>280)){ctx.fillStyle="#34784b";ctx.beginPath();ctx.arc(x,y,9,0,7);ctx.fill();ctx.fillStyle="#69a95b";ctx.beginPath();ctx.arc(x-3,y-4,6,0,7);ctx.fill();}}
+ // Professor's lab and transit terminal markers
+ctx.fillStyle="#263b50";ctx.fillRect(2*32+4,2*32+4,24,24);ctx.fillStyle="white";ctx.font="12px system-ui";ctx.fillText("P",2*32+11,2*32+21);
+ctx.fillStyle="#326a9a";ctx.fillRect(16*32+4,9*32+4,24,24);ctx.fillStyle="white";ctx.fillText("T",16*32+11,9*32+21);
+ctx.fillStyle="#263b78";ctx.fillRect(state.x*32+9,state.y*32+8,15,19);ctx.fillStyle="#f2c59d";ctx.fillRect(state.x*32+11,state.y*32+2,11,10);ctx.fillStyle="#e8e8ef";ctx.fillRect(state.x*32+8,state.y*32+25,6,5);ctx.fillRect(state.x*32+19,state.y*32+25,6,5);
+ctx.fillStyle="#263b50";ctx.font="14px system-ui";ctx.fillText((state.town||"Starting town")+" · "+(state.region||""),12,20);
+}
+function start(){state={region:$("region").value,town:towns[$("region").value],x:5,y:5,party:[],caught:[],seen:[],claimed:{},steps:0,active:true};$("battle").style.display="none";$("professorPanel").style.display="none";$("travelPanel").style.display="none";makeMap();log(`You arrived in ${state.town}, ${state.region}. Visit ${professors[state.region]} at the marked lab to choose your regional starter.`);update()}
+$("start").onclick=start;
+function move(dx,dy){if(!state.active||battle||$("professorPanel").style.display==="block"||$("travelPanel").style.display==="block")return;let nx=Math.max(0,Math.min(19,state.x+dx)),ny=Math.max(0,Math.min(13,state.y+dy));if(nx===state.x&&ny===state.y)return;state.x=nx;state.y=ny;state.steps++;draw();if(grass.some(p=>p[0]===nx&&p[1]===ny)&&Math.random()<.18)encounter();update()}
+document.addEventListener("keydown",e=>{let m={ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1],ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0]};if(m[e.key]){e.preventDefault();move(...m[e.key])}});
+document.querySelectorAll("[data-dir]").forEach(b=>b.onclick=()=>{let m={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};move(...m[b.dataset.dir])});
+function openProfessor(){if(!state.active||state.claimed[state.region])return;let reg=state.region,choices=starters[reg],level=state.party.length?averageLevel():5;
+$("profTitle").textContent=professors[reg]+" · "+reg;$("profText").textContent=`Welcome to ${state.town}! You may choose one of this region's three starters. Your starter will join at level ${level}. This choice cannot be repeated in ${reg}.`;
+$("starterChoices").innerHTML=choices.map(([n,t])=>`<div class="choice"><b>${n}</b><span>${t} type</span><button data-starter="${n}">Choose ${n}</button></div>`).join("");
+$("starterChoices").querySelectorAll("button").forEach(b=>b.onclick=()=>claimStarter(b.dataset.starter));
+$("professorPanel").style.display="block";$("travelPanel").style.display="none";
+}
+function claimStarter(name){if(state.claimed[state.region])return;let choice=starters[state.region].find(x=>x[0]===name);if(!choice)return;let level=state.party.length?averageLevel():5;let p={name,type:choice[1],hp:20+level*2,maxHp:20+level*2,level};state.party.push(p);state.claimed[state.region]=name; if(!state.seen.includes(name))state.seen.push(name);state.caught.push(name);$("professorPanel").style.display="none";log(`You received ${name} from ${professors[state.region]} at level ${level}!`);draw();update()}
+$("professorBtn").onclick=openProfessor;
+function openStation(){if(!state.active)return;$("destination").value=state.region;$("travelText").textContent=`You are at the ${state.region} regional transport terminal. Choose another region. You must travel through the public transport network; arriving in a region places you in ${towns[state.region]} the first time (and its starting town on later visits too).`; $("travelPanel").style.display="block";$("professorPanel").style.display="none"}
+$("stationBtn").onclick=openStation;$("cancelTravel").onclick=()=>{$("travelPanel").style.display="none"};
+$("travel").onclick=()=>{let dest=$("destination").value;if(dest===state.region){log("You are already in that region.");return;}let from=state.region;state.region=dest;state.town=towns[dest];state.x=5;state.y=5;state.steps=0;$("travelPanel").style.display="none";makeMap();log(`You boarded public transportation from ${from} and arrived in ${state.town}, ${dest}. Visit ${professors[dest]} if you have not claimed that region's starter.`);update()};
+function encounter(){let list=localCreatures[state.region],c=list[Math.floor(Math.random()*list.length)],lvl=2+Math.floor(Math.random()*3);wild={name:c[0],type:c[1],hp:12+lvl*3,maxHp:12+lvl*3,level:lvl};battle=true;$("battle").style.display="block";$("wildName").textContent="Wild "+wild.name;$("wildLevel").textContent="Lv. "+wild.level;let p=state.party[0];$("playerName").textContent=p?p.name:"No Pokémon";$("playerLevel").textContent=p?"Lv. "+p.level:"—";$("battleText").textContent=p?`A wild ${wild.name} appeared!`:"You have no Pokémon to battle with. Escape or return to the professor.";if(!state.seen.includes(wild.name))state.seen.push(wild.name);refreshBattle();update()}
+function refreshBattle(){let p=state.party[0];$("wildHp").style.width=(100*wild.hp/wild.maxHp)+"%";$("playerHp").style.width=(p?100*p.hp/p.maxHp:0)+"%"}
+function endBattle(msg){$("battleText").textContent=msg;setTimeout(()=>{$("battle").style.display="none";battle=false;update()},900)}
+$("attack").onclick=()=>{if(!battle)return;let p=state.party[0];if(!p){$("battleText").textContent="You need a Pokémon first!";return;}wild.hp=Math.max(0,wild.hp-(5+Math.floor(p.level/2)));if(wild.hp===0){p.level++;p.maxHp+=2;p.hp=Math.min(p.maxHp,p.hp+4);endBattle(`${wild.name} fainted! ${p.name} reached level ${p.level}.`);log(`${p.name} won and gained a level.`)}else{p.hp=Math.max(1,p.hp-(2+Math.floor(wild.level/3)));$("battleText").textContent=`${p.name} used Tackle. ${wild.name} fought back!`;refreshBattle()}};
+$("catch").onclick=()=>{if(!battle)return;let p=state.party[0];if(!p){$("battleText").textContent="You need a Pokémon before attempting a capture.";return;}if(state.caught.includes(wild.name)){$("battleText").textContent="You already caught this species in this prototype.";return;}if(Math.random()<.35+(1-wild.hp/wild.maxHp)*.55){let c={name:wild.name,type:wild.type,hp:18,maxHp:18,level:wild.level};if(state.party.length<6)state.party.push(c);state.caught.push(wild.name);$("battleText").textContent=`Success! ${wild.name} was caught!`;log(`${wild.name} joined your collection.`);endBattle(`${wild.name} was caught!`)}else{$("battleText").textContent="The Pokémon broke free!";refreshBattle()}};
+$("run").onclick=()=>{if(battle){log("You left the encounter.");endBattle("You got away safely.")}};
+function save(){if(!state.active){log("Start an adventure before saving.");return;}localStorage.setItem("completeWorldSave02",JSON.stringify(state));log("Game saved in this browser.");}
+function load(){let s=localStorage.getItem("completeWorldSave02");if(!s){log("No Version 0.2 save found in this browser.");return;}try{state=JSON.parse(s);$("region").value=state.region;state.active=true;$("professorPanel").style.display="none";$("travelPanel").style.display="none";$("battle").style.display="none";battle=false;makeMap();update();log("Saved adventure loaded.");}catch(e){log("Save could not be loaded.");}}
+$("save").onclick=save;$("load").onclick=load;
+update();makeMap();
+</script></body></html>
