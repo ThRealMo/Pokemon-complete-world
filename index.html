@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Pokémon: The Complete World — Prototype 0.3</title>
+<title>Pokémon: The Complete World — Prototype 0.4</title>
 <style>
 :root{--ink:#182333;--paper:#f5f2e9;--blue:#326a9a;--line:#d8d4c8}
 *{box-sizing:border-box}body{margin:0;background:#172331;color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
@@ -26,7 +26,7 @@ button{font-weight:650;cursor:pointer}button.primary{background:var(--blue);colo
 .choice button{margin-left:auto}
 @media(max-width:680px){#gameLayout{grid-template-columns:1fr}header{align-items:flex-start;flex-direction:column}#controls{grid-template-columns:repeat(3,58px)}}
 </style></head><body><div id="app">
-<header><div><h1>Pokémon: The Complete World</h1><small>Playable prototype 0.3 · single-player · top-down RPG</small></div><div id="status">Choose your starting region</div></header>
+<header><div><h1>Pokémon: The Complete World</h1><small>Playable prototype 0.4 · single-player · top-down RPG</small></div><div id="status">Choose your starting region</div></header>
 <main>
 <section class="panel">
  <div class="row"><label for="region"><b>New game — starting region</b></label><select id="region">
@@ -45,9 +45,10 @@ button{font-weight:650;cursor:pointer}button.primary{background:var(--blue);colo
 <div id="gameLayout">
  <section class="panel">
   <canvas id="world" width="640" height="448" aria-label="Top-down game world"></canvas>
+  <div class="note" id="mapNote" style="margin-top:6px">Regional map preview</div>
   <div id="controls"><span></span><button data-dir="up">▲</button><span></span><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div>
   <div class="row" style="margin-top:10px"><button id="professorBtn" disabled>Talk to Professor</button><button id="stationBtn" disabled>Use Transport Terminal</button></div>
-  <div class="note" style="margin-top:7px">Move with WASD / arrow keys or the directional buttons. Stand beside the professor's lab or transit terminal to interact. Tall grass has region-specific encounters.</div>
+  <div class="note" style="margin-top:7px">Move with WASD / arrow keys or the directional buttons. Stand beside the professor's lab or transit terminal to interact. Each region now has its own stylized map layout, with nearby towns, routes, forests, mountains, and coastlines. Tall grass has region-specific sample encounters.</div>
  </section>
  <aside class="panel"><h3 style="margin:0 0 8px">Trainer status</h3><div id="trainer">No active adventure yet.</div><hr style="border:0;border-top:1px solid #ddd;margin:12px 0"><h3 style="margin:0 0 8px">Pokédex</h3><div id="dexList">No creatures registered yet.</div><hr style="border:0;border-top:1px solid #ddd;margin:12px 0"><h3 style="margin:0 0 8px">Party</h3><div id="partyList">Your party is empty.</div><hr style="border:0;border-top:1px solid #ddd;margin:12px 0"><h3 style="margin:0 0 8px">Adventure log</h3><div id="log" aria-live="polite">Choose a starting region to begin.</div></aside>
 </div>
@@ -62,7 +63,7 @@ button{font-weight:650;cursor:pointer}button.primary{background:var(--blue);colo
 <option value="Alola">Alola</option>
 <option value="Galar">Galar</option>
 <option value="Paldea">Paldea</option>
-</select><button class="primary" id="travel">Travel</button><button id="cancelTravel">Cancel</button></div><div class="note" style="margin-top:7px">This prototype models the transit journey and arrival town. The final game will use a researched, lore-consistent route network rather than instant region selection.</div></section>
+</select><button class="primary" id="travel">Travel</button><button id="cancelTravel">Cancel</button></div><div class="note" style="margin-top:7px">This prototype models the transit journey and arrival town. This prototype's regional maps are stylized previews; exact official geography and the full route network will be developed in later passes.</div></section>
 <section class="panel" id="battle"><h3 style="margin:0 0 8px">Wild encounter</h3><div class="row" style="justify-content:space-between"><div><b id="wildName">Wild Pokémon</b><div id="wildLevel">Lv. 3</div><div class="hp"><span id="wildHp"></span></div></div><div><b id="playerName">Your Pokémon</b><div id="playerLevel">Lv. 5</div><div class="hp"><span id="playerHp"></span></div></div></div><p id="battleText"></p><div class="row"><button class="primary" id="attack">Use Tackle</button><button id="catch">Throw Poké Ball</button><button id="run">Run away</button></div></section>
 </main></div>
 <script>
@@ -92,6 +93,21 @@ Alola:[["Pikipek","Flying"],["Yungoos","Normal"],["Grubbin","Bug"]],
 Galar:[["Skwovet","Normal"],["Rookidee","Flying"],["Blipbug","Bug"]],
 Paldea:[["Lechonk","Normal"],["Tarountula","Bug"],["Nymble","Bug"]]
 };
+
+// Stylized regional map layouts. These are original gameplay maps inspired by
+// each region's broad geography, not exact reproductions of official game maps.
+const regionMaps={
+Kanto:{ground:"#8ecb78",water:"#62b6d2",mountain:"#8c929b",forest:"#398451",route:"#d9c38b",waterRects:[[0,0,3,14],[17,0,3,5],[17,12,3,2]],mountains:[[9,0,3,3],[10,1,4,3]],forestRects:[[6,2,4,3],[11,7,3,3]],places:[["Pallet Town",5,5],["Route 1",8,5],["Viridian City",11,5],["Viridian Forest",13,8],["Indigo Plateau",16,3]]},
+Johto:{ground:"#9bc77d",water:"#5baecb",mountain:"#8c929b",forest:"#477d4c",route:"#d7c58c",waterRects:[[0,10,5,4],[14,0,6,3],[17,7,3,7]],mountains:[[5,0,4,3],[8,1,3,3]],forestRects:[[3,5,4,4],[10,7,4,4]],places:[["New Bark Town",5,5],["Cherrygrove City",8,5],["Violet City",11,4],["Ilex Forest",13,8],["Goldenrod City",16,5]]},
+Hoenn:{ground:"#86c88a",water:"#4caacb",mountain:"#777f8c",forest:"#397b55",route:"#d7c58c",waterRects:[[0,0,4,14],[4,11,9,3],[16,0,4,14]],mountains:[[7,1,4,4],[9,2,4,3]],forestRects:[[3,3,4,4],[12,6,3,4]],places:[["Littleroot Town",5,5],["Oldale Town",8,5],["Petalburg City",11,5],["Rustboro City",14,4],["Mt. Chimney",10,2]]},
+Sinnoh:{ground:"#9abf86",water:"#5baecb",mountain:"#7e8794",forest:"#427b4c",route:"#d9c38b",waterRects:[[0,0,2,14],[18,0,2,14],[7,0,3,3],[7,11,3,3]],mountains:[[8,3,5,5],[10,4,4,5]],forestRects:[[3,2,4,4],[13,8,3,4]],places:[["Twinleaf Town",5,5],["Sandgem Town",8,5],["Jubilife City",11,5],["Eterna Forest",14,8],["Mt. Coronet",10,3]]},
+Unova:{ground:"#9ac77d",water:"#5aaecb",mountain:"#9299a2",forest:"#3e8051",route:"#d8c48a",waterRects:[[0,0,3,14],[17,0,3,14],[6,0,3,2]],mountains:[[8,2,4,4],[9,3,5,4]],forestRects:[[3,6,4,4],[13,2,3,4]],places:[["Nuvema Town",5,5],["Accumula Town",8,5],["Striaton City",11,5],["Pinwheel Forest",14,8],["Nacrene City",16,5]]},
+Kalos:{ground:"#a3cb83",water:"#5db4d0",mountain:"#89919b",forest:"#3c8050",route:"#ddc995",waterRects:[[0,0,3,14],[18,0,2,14],[13,0,2,3]],mountains:[[7,0,4,3],[8,1,5,3]],forestRects:[[3,2,4,4],[12,7,4,4]],places:[["Vaniville Town",5,5],["Aquacorde Town",8,5],["Santalune City",11,5],["Santalune Forest",14,8],["Lumiose City",16,5]]},
+Alola:{ground:"#8bc987",water:"#46a9cf",mountain:"#858c98",forest:"#347d55",route:"#dfc58b",waterRects:[[0,0,5,14],[5,0,2,3],[15,0,5,14],[6,11,9,3]],mountains:[[8,1,4,5],[9,2,4,4]],forestRects:[[5,5,3,4],[12,5,3,4]],places:[["Iki Town",5,5],["Route 1",8,5],["Hau'oli Outskirts",11,5],["Verdant Cavern",13,8],["Heahea City",16,5]]},
+Galar:{ground:"#9ac78b",water:"#5caecb",mountain:"#87909d",forest:"#477e4d",route:"#d8c58e",waterRects:[[0,0,3,14],[17,0,3,14],[5,0,3,2]],mountains:[[8,0,5,4],[9,1,4,4]],forestRects:[[3,5,4,4],[13,7,3,4]],places:[["Postwick",5,5],["Route 1",8,5],["Wedgehurst",11,5],["Slumbering Weald",14,8],["Motostoke",16,5]]},
+Paldea:{ground:"#a1ca80",water:"#55b2d0",mountain:"#8d949f",forest:"#428052",route:"#ddc58d",waterRects:[[0,0,3,14],[17,0,3,14],[6,0,3,2],[7,12,8,2]],mountains:[[8,1,4,4],[9,2,4,4]],forestRects:[[3,7,4,4],[13,2,3,4]],places:[["Cabo Poco",5,5],["Los Platos",8,5],["Mesagoza",11,5],["South Province",14,8],["Artazon",16,5]]}
+};
+
 const $=id=>document.getElementById(id),canvas=$("world"),ctx=canvas.getContext("2d");
 let state={region:null,town:null,x:5,y:5,party:[],caught:[],seen:[],claimed:{},steps:0,active:false};
 let wild=null,battle=false,grass=[];
@@ -107,6 +123,7 @@ function log(s){$("log").innerHTML=s+"<br>"+$("log").innerHTML}
 function averageLevel(){return state.party.length?Math.round(state.party.reduce((a,p)=>a+p.level,0)/state.party.length):5}
 function update(){
 $("status").textContent=state.active?`${state.region} · ${state.town} · ${state.steps} steps`:"Choose your starting region";
+$("mapNote").textContent=state.active?`${state.region} regional map · Nearby places: ${(regionMaps[state.region]?.places||[]).map(p=>p[0]).join(" • ")}`:"Choose a region to preview its map.";
 $("trainer").innerHTML=state.active?`<b>Region:</b> ${state.region}<br><b>Arrival town:</b> ${state.town}<br><b>Party:</b> ${state.party.length}/6<br><b>Party average:</b> ${state.party.length?averageLevel():"—"}<br><b>Pokémon caught:</b> ${state.caught.length}<br><b>Starters claimed:</b> ${Object.keys(state.claimed).length}/9<br><b>Steps:</b> ${state.steps}`:"No active adventure yet.";
 $("dexList").innerHTML=state.seen.length?state.seen.map(n=>`• ${n}${state.caught.includes(n)?" ✓":""}`).join("<br>"):"No creatures registered yet.";
 $("partyList").innerHTML=state.party.length?state.party.map(p=>`${p.name} · Lv. ${p.level} · ${p.type} · HP ${p.hp}/${p.maxHp}`).join("<br>"):"Your party is empty. Visit the regional professor for your first starter.";
@@ -115,20 +132,59 @@ $("professorBtn").disabled=!state.active||battle||!near(3,3)||!!state.claimed[st
 $("professorBtn").textContent=state.claimed[state.region]?"Starter already claimed":"Talk to Professor";
 $("stationBtn").disabled=!state.active||battle||!near(17,10);
 }
-function makeMap(){grass=[];for(let y=0;y<14;y++)for(let x=0;x<20;x++){if(x>5&&x<15&&y>3&&y<11&&Math.random()<.34)grass.push([x,y]);}draw()}
+function makeMap(){
+ grass=[];
+ const cfg=regionMaps[state.region]||regionMaps.Kanto;
+ // Grass patches are seeded in the central land area, away from key markers.
+ for(let y=0;y<14;y++)for(let x=0;x<20;x++){
+   if(x>3&&x<16&&y>2&&y<12&&Math.random()<.23)grass.push([x,y]);
+ }
+ draw();
+}
 function draw(){
-ctx.clearRect(0,0,640,448);ctx.fillStyle="#8ecb78";ctx.fillRect(0,0,640,448);
-ctx.fillStyle="#d9c38b";ctx.fillRect(0,190,640,66);ctx.fillRect(270,0,70,448);
-ctx.fillStyle="#65b8d0";ctx.fillRect(450,35,145,95);
-ctx.fillStyle="#c76e58";ctx.fillRect(35,35,112,76);ctx.fillStyle="#f2d9aa";ctx.fillRect(43,54,96,57);ctx.fillStyle="#55463e";ctx.fillRect(80,77,24,34);
-ctx.fillStyle="#c76e58";ctx.fillRect(510,290,100,90);ctx.fillStyle="#f2d9aa";ctx.fillRect(518,309,84,71);
-ctx.fillStyle="#3f9856";for(const [x,y] of grass){ctx.fillRect(x*32+3,y*32+3,26,26);ctx.fillStyle="#76bd68";ctx.fillRect(x*32+8,y*32+8,4,4);ctx.fillStyle="#3f9856";}
-for(let i=0;i<24;i++){let x=(i*83+21)%620,y=(i*47+15)%430;if(!(x<155&&y<120)&&!(x>500&&y>280)){ctx.fillStyle="#34784b";ctx.beginPath();ctx.arc(x,y,9,0,7);ctx.fill();ctx.fillStyle="#69a95b";ctx.beginPath();ctx.arc(x-3,y-4,6,0,7);ctx.fill();}}
- // Professor's lab and transit terminal markers
-ctx.fillStyle="#263b50";ctx.fillRect(2*32+4,2*32+4,24,24);ctx.fillStyle="white";ctx.font="12px system-ui";ctx.fillText("P",2*32+11,2*32+21);
-ctx.fillStyle="#326a9a";ctx.fillRect(16*32+4,9*32+4,24,24);ctx.fillStyle="white";ctx.fillText("T",16*32+11,9*32+21);
-ctx.fillStyle="#263b78";ctx.fillRect(state.x*32+9,state.y*32+8,15,19);ctx.fillStyle="#f2c59d";ctx.fillRect(state.x*32+11,state.y*32+2,11,10);ctx.fillStyle="#e8e8ef";ctx.fillRect(state.x*32+8,state.y*32+25,6,5);ctx.fillRect(state.x*32+19,state.y*32+25,6,5);
-ctx.fillStyle="#263b50";ctx.font="14px system-ui";ctx.fillText((state.town||"Starting town")+" · "+(state.region||""),12,20);
+ const cfg=regionMaps[state.region]||regionMaps.Kanto;
+ ctx.clearRect(0,0,640,448);
+ ctx.fillStyle=cfg.ground;ctx.fillRect(0,0,640,448);
+ // Water/coastline shapes
+ ctx.fillStyle=cfg.water;
+ for(const [x,y,w,h] of cfg.waterRects)ctx.fillRect(x*32,y*32,w*32,h*32);
+ // Mountains and forest regions
+ ctx.fillStyle=cfg.mountain;
+ for(const [x,y,w,h] of cfg.mountains){
+   ctx.fillRect(x*32,y*32,w*32,h*32);
+   for(let i=0;i<w;i++){ctx.fillStyle="#aeb4bc";ctx.beginPath();ctx.moveTo((x+i)*32,y*32+32);ctx.lineTo((x+i)*32+16,y*32+5);ctx.lineTo((x+i)*32+32,y*32+32);ctx.fill();ctx.fillStyle=cfg.mountain;}
+ }
+ ctx.fillStyle=cfg.forest;
+ for(const [x,y,w,h] of cfg.forestRects)ctx.fillRect(x*32,y*32,w*32,h*32);
+ // Main roads connect the starting settlement to nearby towns and the transit hub.
+ ctx.strokeStyle=cfg.route;ctx.lineWidth=18;ctx.lineCap="round";ctx.lineJoin="round";
+ ctx.beginPath();ctx.moveTo(5*32+16,5*32+16);ctx.lineTo(8*32+16,5*32+16);ctx.lineTo(11*32+16,5*32+16);ctx.lineTo(16*32+16,9*32+16);ctx.stroke();
+ // Secondary trail
+ ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(11*32+16,5*32+16);ctx.lineTo(13*32+16,8*32+16);ctx.lineTo(16*32+16,9*32+16);ctx.stroke();
+ // Grass patches
+ for(const [x,y] of grass){
+   ctx.fillStyle=cfg.forest;ctx.fillRect(x*32+3,y*32+3,26,26);
+   ctx.fillStyle="#a4d77e";ctx.fillRect(x*32+8,y*32+8,4,4);
+ }
+ // Regional places and labels
+ ctx.font="10px system-ui";ctx.textAlign="center";
+ for(const [name,x,y] of cfg.places){
+   ctx.fillStyle="#fff";ctx.fillRect(x*32+3,y*32+3,26,26);
+   ctx.strokeStyle="#39495b";ctx.lineWidth=2;ctx.strokeRect(x*32+3,y*32+3,26,26);
+   ctx.fillStyle="#263b50";ctx.fillRect(x*32+10,y*32+10,12,16);
+   ctx.fillStyle="#172331";ctx.fillText(name,(x*32)+16,Math.min(440,y*32+43));
+ }
+ // Professor lab and transport terminal stay available in every region.
+ ctx.fillStyle="#263b50";ctx.fillRect(2*32+4,2*32+4,24,24);
+ ctx.fillStyle="white";ctx.font="bold 12px system-ui";ctx.fillText("P",2*32+16,2*32+21);
+ ctx.fillStyle="#326a9a";ctx.fillRect(16*32+4,9*32+4,24,24);
+ ctx.fillStyle="white";ctx.fillText("T",16*32+16,9*32+21);
+ // Player marker
+ ctx.fillStyle="#263b78";ctx.fillRect(state.x*32+9,state.y*32+8,15,19);
+ ctx.fillStyle="#f2c59d";ctx.fillRect(state.x*32+11,state.y*32+2,11,10);
+ ctx.fillStyle="#e8e8ef";ctx.fillRect(state.x*32+8,state.y*32+25,6,5);ctx.fillRect(state.x*32+19,state.y*32+25,6,5);
+ ctx.textAlign="left";ctx.fillStyle="#263b50";ctx.font="bold 14px system-ui";
+ ctx.fillText((state.town||"Starting town")+" · "+(state.region||""),12,20);
 }
 function start(){state={region:$("region").value,town:towns[$("region").value],x:5,y:5,party:[],caught:[],seen:[],claimed:{},steps:0,active:true};$("battle").style.display="none";$("professorPanel").style.display="none";$("travelPanel").style.display="none";makeMap();log(`You arrived in ${state.town}, ${state.region}. Visit ${professors[state.region]} at the marked lab to choose your regional starter.`);update()}
 $("start").onclick=start;
