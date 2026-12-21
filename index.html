@@ -26,7 +26,7 @@ button{font-weight:650;cursor:pointer}button.primary{background:var(--blue);colo
 .choice button{margin-left:auto}
 @media(max-width:680px){#gameLayout{grid-template-columns:1fr}header{align-items:flex-start;flex-direction:column}#controls{grid-template-columns:repeat(3,58px)}}
 </style></head><body><div id="app">
-<header><div><h1>Pokémon: The Complete World</h1><small>Playable prototype 0.5 · single-player · top-down RPG</small></div><div id="status">Choose your starting region</div></header>
+<header><div><h1>Pokémon: The Complete World</h1><small>Playable prototype 0.6 · single-player · top-down RPG</small></div><div id="status">Choose your starting region</div></header>
 <main>
 <section class="panel">
  <div class="row"><label for="region"><b>New game — starting region</b></label><select id="region">
@@ -50,7 +50,7 @@ button{font-weight:650;cursor:pointer}button.primary{background:var(--blue);colo
   <div class="row" style="margin-top:10px"><button id="professorBtn" disabled>Talk to Professor</button><button id="stationBtn" disabled>Use Transport Terminal</button><button id="exploreBtn" disabled>Explore Nearby Location</button></div>
   <div class="note" style="margin-top:7px">Move with WASD / arrow keys or the directional buttons. Stand beside the professor's lab or transit terminal to interact. Explore marked towns, routes, forests, and landmarks to record discoveries in your adventure. Tall grass has region-specific sample encounters.</div>
  </section>
- <aside class="panel"><h3 style="margin:0 0 8px">Trainer status</h3><div id="trainer">No active adventure yet.</div><hr style="border:0;border-top:1px solid #ddd;margin:12px 0"><h3 style="margin:0 0 8px">Pokédex</h3><div id="dexList">No creatures registered yet.</div><hr style="border:0;border-top:1px solid #ddd;margin:12px 0"><h3 style="margin:0 0 8px">Party</h3><div id="partyList">Your party is empty.</div><hr style="border:0;border-top:1px solid #ddd;margin:12px 0"><h3 style="margin:0 0 8px">Adventure log</h3><div id="log" aria-live="polite">Choose a starting region to begin.</div></aside>
+ <aside class="panel"><h3 style="margin:0 0 8px">Trainer status</h3><div id="trainer">No active adventure yet.</div><hr style="border:0;border-top:1px solid #ddd;margin:12px 0"><h3 style="margin:0 0 8px">Pokédex</h3><div id="dexList">No creatures registered yet.</div><hr style="border:0;border-top:1px solid #ddd;margin:12px 0"><h3 style="margin:0 0 8px">Party</h3><div id="partyList">Your party is empty.</div><hr style="border:0;border-top:1px solid #ddd;margin:12px 0"><h3 style="margin:0 0 8px">Adventure log</h3><div id="log" aria-live="polite">Choose a starting region to begin.</div><hr style="border:0;border-top:1px solid #ddd;margin:12px 0"><h3 style="margin:0 0 8px">Kanto journey</h3><div id="kantoProgress" style="font-size:13px;line-height:1.55">Start in Kanto to track your route discoveries.</div></aside>
 </div>
 <section class="panel" id="locationPanel" style="display:none"><h3 id="locationTitle" style="margin:0 0 6px">Location</h3><p id="locationDescription"></p><div class="row"><button class="primary" id="confirmExplore">Explore this location</button><button id="closeLocation">Close</button></div></section>
 <section class="panel" id="professorPanel"><h3 id="profTitle" style="margin:0 0 6px">Regional Professor</h3><p id="profText"></p><div id="starterChoices"></div><div class="note">You may claim one starter from each region, once only. Your first starter is level 5; later starters match your party's average level, rounded to the nearest whole number.</div></section>
@@ -98,7 +98,7 @@ Paldea:[["Lechonk","Normal"],["Tarountula","Bug"],["Nymble","Bug"]]
 // Stylized regional map layouts. These are original gameplay maps inspired by
 // each region's broad geography, not exact reproductions of official game maps.
 const regionMaps={
-Kanto:{ground:"#8ecb78",water:"#62b6d2",mountain:"#8c929b",forest:"#398451",route:"#d9c38b",waterRects:[[0,0,3,14],[17,0,3,5],[17,12,3,2]],mountains:[[9,0,3,3],[10,1,4,3]],forestRects:[[6,2,4,3],[11,7,3,3]],places:[["Pallet Town",5,5],["Route 1",8,5],["Viridian City",11,5],["Viridian Forest",13,8],["Pewter City",15,5],["Mt. Moon",15,2]]},
+Kanto:{ground:"#8ecb78",water:"#62b6d2",mountain:"#8c929b",forest:"#398451",route:"#d9c38b",waterRects:[[0,0,3,14],[18,0,2,5],[18,12,2,2]],mountains:[[10,0,3,2],[11,1,3,2]],forestRects:[[6,2,3,2],[12,8,3,3]],places:[["Pallet Town",5,5],["Route 1",8,5],["Viridian City",11,5],["Route 2",12,7],["Viridian Forest",14,9],["Pewter City",16,6],["Route 3",16,3],["Mt. Moon",12,3],["Route 4",8,3],["Cerulean City",6,7]]},
 Johto:{ground:"#9bc77d",water:"#5baecb",mountain:"#8c929b",forest:"#477d4c",route:"#d7c58c",waterRects:[[0,10,5,4],[14,0,6,3],[17,7,3,7]],mountains:[[5,0,4,3],[8,1,3,3]],forestRects:[[3,5,4,4],[10,7,4,4]],places:[["New Bark Town",5,5],["Cherrygrove City",8,5],["Violet City",11,4],["Ilex Forest",13,8],["Goldenrod City",16,5]]},
 Hoenn:{ground:"#86c88a",water:"#4caacb",mountain:"#777f8c",forest:"#397b55",route:"#d7c58c",waterRects:[[0,0,4,14],[4,11,9,3],[16,0,4,14]],mountains:[[7,1,4,4],[9,2,4,3]],forestRects:[[3,3,4,4],[12,6,3,4]],places:[["Littleroot Town",5,5],["Oldale Town",8,5],["Petalburg City",11,5],["Rustboro City",14,4],["Mt. Chimney",10,2]]},
 Sinnoh:{ground:"#9abf86",water:"#5baecb",mountain:"#7e8794",forest:"#427b4c",route:"#d9c38b",waterRects:[[0,0,2,14],[18,0,2,14],[7,0,3,3],[7,11,3,3]],mountains:[[8,3,5,5],[10,4,4,5]],forestRects:[[3,2,4,4],[13,8,3,4]],places:[["Twinleaf Town",5,5],["Sandgem Town",8,5],["Jubilife City",11,5],["Eterna Forest",14,8],["Mt. Coronet",10,3]]},
@@ -111,7 +111,7 @@ Paldea:{ground:"#a1ca80",water:"#55b2d0",mountain:"#8d949f",forest:"#428052",rou
 
 
 const locationDescriptions={
-"Kanto":{"Pallet Town":"A quiet seaside hometown and the beginning of your journey. Professor Oak's laboratory is nearby.","Route 1":"A grassy path connecting Pallet Town and Viridian City. A first stretch of open road for new Trainers.","Viridian City":"A green city at the edge of the forest, with a Pokémon Center and routes leading north and west.","Viridian Forest":"A dense woodland with winding trails, shady clearings, and Bug-type Pokémon.","Pewter City":"A rugged city near the foothills, known for its Rock-type Gym and museum.","Mt. Moon":"A rocky cave system between Pewter City and Cerulean City, famous for fossils and unusual Pokémon."},
+"Kanto":{"Pallet Town":"A quiet seaside hometown and the beginning of your journey. Professor Oak's laboratory is nearby.","Route 1":"A grassy path connecting Pallet Town and Viridian City. A first stretch of open road for new Trainers.","Viridian City":"A green city at the edge of the forest, with a Pokémon Center and routes leading north and west.","Route 2":"A woodland route north of Viridian City, leading toward the forest and Pewter City.","Viridian Forest":"A dense woodland with winding trails, shady clearings, and Bug-type Pokémon.","Pewter City":"A rugged city near the foothills, known for its Rock-type Gym and museum.","Route 3":"A winding route east of Pewter City that climbs toward Mt. Moon.","Mt. Moon":"A rocky cave system between Pewter City and Cerulean City, famous for fossils and unusual Pokémon.","Route 4":"A rugged eastern path from Mt. Moon toward Cerulean City.","Cerulean City":"A city beside clear waterways, known for its Water-type Gym and access to the northern routes."},
 "Johto":{"New Bark Town":"A peaceful town where your Johto journey begins.","Cherrygrove City":"A coastal town linked to the western routes.","Violet City":"A historic city with an early Gym and the Sprout Tower.","Ilex Forest":"A deep forest with winding paths and old traditions.","Goldenrod City":"A busy commercial city with shops, a radio tower, and a major station."},
 "Hoenn":{"Littleroot Town":"A small settlement surrounded by nature, where your Hoenn journey begins.","Oldale Town":"A quiet town along the first northbound route.","Petalburg City":"A coastal city with a Gym and paths toward the forest.","Rustboro City":"A large city with a Devon Corporation office and a Rock-type Gym.","Mt. Chimney":"A volcanic mountain that shapes the surrounding routes."},
 "Sinnoh":{"Twinleaf Town":"A small, quiet town beside a lake.","Sandgem Town":"A seaside town and home to the regional research laboratory.","Jubilife City":"A modern city with television, technology, and busy streets.","Eterna Forest":"A large forest with shadowy paths and hidden clearings.","Mt. Coronet":"A massive mountain range that divides much of Sinnoh."},
@@ -140,6 +140,11 @@ $("status").textContent=state.active?`${state.region} · ${state.town} · ${stat
 $("mapNote").textContent=state.active?`${state.region} regional map · Locations: ${(regionMaps[state.region]?.places||[]).map(p=>p[0]).join(" • ")} · Discovered: ${(state.discovered||[]).filter(k=>k.startsWith(state.region+"|")).length}`:"Choose a region to preview its map.";
 $("trainer").innerHTML=state.active?`<b>Region:</b> ${state.region}<br><b>Arrival town:</b> ${state.town}<br><b>Party:</b> ${state.party.length}/6<br><b>Party average:</b> ${state.party.length?averageLevel():"—"}<br><b>Pokémon caught:</b> ${state.caught.length}<br><b>Starters claimed:</b> ${Object.keys(state.claimed).length}/9<br><b>Steps:</b> ${state.steps}`:"No active adventure yet.";
 $("dexList").innerHTML=state.seen.length?state.seen.map(n=>`• ${n}${state.caught.includes(n)?" ✓":""}`).join("<br>"):"No creatures registered yet.";
+const kantoOrder=["Pallet Town","Route 1","Viridian City","Route 2","Viridian Forest","Pewter City","Route 3","Mt. Moon","Route 4","Cerulean City"];
+const kantoFound=(state.discovered||[]).filter(k=>k.startsWith("Kanto|")).map(k=>k.split("|")[1]);
+if($("kantoProgress")) $("kantoProgress").innerHTML=state.region==="Kanto"
+ ? `<b>${kantoFound.length}/${kantoOrder.length} locations discovered</b><br>`+kantoOrder.map(n=>`${kantoFound.includes(n)?"✓":"○"} ${n}`).join("<br>")
+ : `Kanto discoveries: ${kantoFound.length}/${kantoOrder.length}. Travel to Kanto to continue this journey.`;
 $("partyList").innerHTML=state.party.length?state.party.map(p=>`${p.name} · Lv. ${p.level} · ${p.type} · HP ${p.hp}/${p.maxHp}`).join("<br>"):"Your party is empty. Visit the regional professor for your first starter.";
 const near=(x,y)=>Math.abs(state.x-x)<=1&&Math.abs(state.y-y)<=1;
 const nearbyPlace=(regionMaps[state.region]?.places||[]).find(([name,x,y])=>near(x,y));
@@ -173,11 +178,16 @@ function draw(){
  }
  ctx.fillStyle=cfg.forest;
  for(const [x,y,w,h] of cfg.forestRects)ctx.fillRect(x*32,y*32,w*32,h*32);
- // Main roads connect the starting settlement to nearby towns and the transit hub.
+ // Kanto has a connected route chain; other regions retain their overview trail.
  ctx.strokeStyle=cfg.route;ctx.lineWidth=18;ctx.lineCap="round";ctx.lineJoin="round";
- ctx.beginPath();ctx.moveTo(5*32+16,5*32+16);ctx.lineTo(8*32+16,5*32+16);ctx.lineTo(11*32+16,5*32+16);ctx.lineTo(16*32+16,9*32+16);ctx.stroke();
- // Secondary trail
- ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(11*32+16,5*32+16);ctx.lineTo(13*32+16,8*32+16);ctx.lineTo(16*32+16,9*32+16);ctx.stroke();
+ if(state.region==="Kanto"){
+   const paths=[[[5,5],[8,5],[11,5],[12,7],[14,9],[16,6]],[[16,6],[16,3],[12,3],[8,3],[6,7]]];
+   for(const path of paths){ctx.beginPath();path.forEach(([x,y],i)=>i?ctx.lineTo(x*32+16,y*32+16):ctx.moveTo(x*32+16,y*32+16));ctx.stroke();}
+   ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(11*32+16,5*32+16);ctx.lineTo(13*32+16,8*32+16);ctx.stroke();
+ }else{
+   ctx.beginPath();ctx.moveTo(5*32+16,5*32+16);ctx.lineTo(8*32+16,5*32+16);ctx.lineTo(11*32+16,5*32+16);ctx.lineTo(16*32+16,9*32+16);ctx.stroke();
+   ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(11*32+16,5*32+16);ctx.lineTo(13*32+16,8*32+16);ctx.lineTo(16*32+16,9*32+16);ctx.stroke();
+ }
  // Grass patches
  for(const [x,y] of grass){
    ctx.fillStyle=cfg.forest;ctx.fillRect(x*32+3,y*32+3,26,26);
@@ -186,10 +196,12 @@ function draw(){
  // Regional places and labels
  ctx.font="10px system-ui";ctx.textAlign="center";
  for(const [name,x,y] of cfg.places){
-   ctx.fillStyle="#fff";ctx.fillRect(x*32+3,y*32+3,26,26);
-   ctx.strokeStyle="#39495b";ctx.lineWidth=2;ctx.strokeRect(x*32+3,y*32+3,26,26);
-   ctx.fillStyle="#263b50";ctx.fillRect(x*32+10,y*32+10,12,16);
-   ctx.fillStyle="#172331";ctx.fillText(name,(x*32)+16,Math.min(440,y*32+43));
+   const found=(state.discovered||[]).includes(state.region+"|"+name);
+   ctx.fillStyle=found?"#d5f1c9":"#fff";ctx.fillRect(x*32+3,y*32+3,26,26);
+   ctx.strokeStyle=found?"#287a42":"#39495b";ctx.lineWidth=found?3:2;ctx.strokeRect(x*32+3,y*32+3,26,26);
+   ctx.fillStyle=found?"#287a42":"#263b50";ctx.fillRect(x*32+10,y*32+10,12,16);
+   if(found){ctx.fillStyle="#fff";ctx.font="bold 12px system-ui";ctx.fillText("✓",x*32+16,y*32+21);}
+   ctx.fillStyle="#172331";ctx.font="10px system-ui";ctx.fillText(name,(x*32)+16,Math.min(440,y*32+43));
  }
  // Professor lab and transport terminal stay available in every region.
  ctx.fillStyle="#263b50";ctx.fillRect(2*32+4,2*32+4,24,24);
@@ -231,7 +243,7 @@ function confirmExplore(){
  }else log(`You explored ${name} again.`);
  $("locationPanel").style.display="none";
  selectedLocation=null;
- update();
+ draw();update();
 }
 $("exploreBtn").onclick=openLocation;
 $("confirmExplore").onclick=confirmExplore;
